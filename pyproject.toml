@@ -1,0 +1,28 @@
+[project]
+name = "blood_browser_agent"
+version = "0.1.0"
+description = "EXPERIMENTAL: a conversational CrewAI agent that browses the web with Blood Browser. Not for production use."
+classifiers = ["Development Status :: 3 - Alpha"]
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10,<3.14"
+dependencies = ["crewai>=1.15.50,<2.0.0"]
+
+[project.optional-dependencies]
+ui = ["ag-ui-protocol>=1.0.0,<2", "fastapi>=0.115", "uvicorn>=0.34", "python-dotenv>=1.0"]
+
+[dependency-groups]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["agent.json", "tools", "skills"]
+
+[tool.crewai]
+type = "agent"
+definition = "agent.json"
+project_id = "82cde607-2179-414e-9211-89c124b1a8a4"
