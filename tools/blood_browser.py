@@ -63,6 +63,10 @@ TRANSIENT = (
     "browser stopped",
 )
 RETRY_AFTER_SECONDS = 1
+NO_PASSWORDS = (
+    "Error: This browser does not accept passwords. Do not try to enter it another "
+    "way. Tell the user that you can't sign in, and what you could not do."
+)
 MAX_SESSIONS = 16
 IDLE_SECONDS = 15 * 60
 WINDOW_SIZE = "1280x800"
@@ -329,9 +333,9 @@ Action = Literal[
 REQUIRED: dict[str, tuple[str, ...]] = {
     "open": ("url",),
     "search": ("query",),
-    "click": ("ref",),
-    "fill": ("ref", "value"),
-    "select": ("ref", "value"),
+    "click": ("target",),
+    "fill": ("target", "value"),
+    "select": ("target", "value"),
     "press": ("key",),
 }
 
@@ -347,7 +351,10 @@ class BloodBrowserInput(BaseModel):
             "elements: list the current page's links, buttons and fields with refs. "
             "click: click ref. fill: type value into ref. "
             "select: choose the option with this value in ref. "
-            "press: press key, on ref if given."
+            "These also take selector instead of ref. "
+            "press: press key, on ref if given. "
+            "Inputs of type date, time, month and datetime-local can't be set: fill "
+            "reports success but they stay empty. Don't retry; tell the user."
         )
     )
     url: str | None = Field(default=None, description="For open: http(s) URL.")
@@ -358,7 +365,11 @@ class BloodBrowserInput(BaseModel):
     value: str | None = Field(default=None, description="For fill and select.")
     key: str | None = Field(default=None, description="For press, e.g. Enter.")
     selector: str | None = Field(
-        default=None, description="For html: a CSS selector, e.g. article or main."
+        default=None,
+        description=(
+            "A CSS selector. For html: the part to return, e.g. main. For click, fill, "
+            "select and press: a control that elements doesn't list."
+        ),
     )
     offset: int | None = Field(
         default=None,
@@ -401,9 +412,13 @@ class BloodBrowserTool(BaseTool):
             "key": key,
             "selector": selector,
         }
-        missing = [n for n in REQUIRED.get(action, ()) if given[n] is None]
+        # Some models write out a missing argument as text.
+        given = {k: None if v in ("", "null") and k != "value" else v for k, v in given.items()}
+        present = {**given, "target": given["ref"] or given["selector"]}
+        missing = [n for n in REQUIRED.get(action, ()) if present[n] is None]
         if missing:
-            return f"Error: action '{action}' needs {', '.join(missing)}."
+            needs = ", ".join(missing).replace("target", "ref or selector")
+            return f"Error: action '{action}' needs {needs}."
 
         session_id = current_flow_id.get() or "default"
         if action not in ("open", "search") and session_id not in self._pool:
@@ -460,11 +475,16 @@ class BloodBrowserTool(BaseTool):
         if action == "elements":
             return session.call("elements", offset=offset, limit=PAGE_BYTES)[1]
         arguments = {k: given[k] for k in ("ref", "value", "key")}
+        if not given["ref"]:
+            arguments["selector"] = given["selector"]
         if action in ("click", "press"):
             arguments.pop("value")
         if action != "press":
             arguments.pop("key")
-        return session.call(action, **arguments)[1]
+        ok, text = session.call(action, **arguments)
+        if not ok and action == "fill" and "Use secret" in text:
+            return NO_PASSWORDS
+        return text
 
     def view(self, session_id: str) -> dict[str, str] | None:
         """What a conversation's browser shows now, for a UI. Never opens one."""

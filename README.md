@@ -128,6 +128,7 @@ They cover the bridge, saved chats, resuming and retries, without calling a mode
 - **Install:** it uses `BLOOD_BROWSER_BIN` if set, then `blood-browser` on `PATH`. Otherwise it downloads the pinned release (about 13 MB) to `~/.cache/blood-browser` on first use and checks its SHA-256. Builds exist for Apple silicon and for Linux x64 and Arm64 (glibc 2.28 or newer).
 - **Upgrade:** change `VERSION` and the checksums in `ASSETS` together.
 - **Limits:** localhost, private networks and local files are blocked, and API keys are not passed to the browser process. Blood Browser is new and has had no security audit, and some sites block it as a bot.
+- **Forms:** Blood Browser refuses to type passwords, so the agent can't sign in to sites. In v0.1.3 the browser's built-in date and time inputs also stay empty when filled. The agent is told to report both instead of working around them.
 - **Side effects:** the agent is told to ask before submitting forms, buying or posting. That is an instruction to the model, not an enforced approval.
 
 ## Model
