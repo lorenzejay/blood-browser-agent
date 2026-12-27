@@ -10,7 +10,31 @@
 
 A conversational agent that browses the web, with a small chat UI that shows what its browser sees.
 
-![A chat: the agent's steps and answer on the left, and the page in its browser on the right](docs/chat.webp)
+![A chat: nine browser steps and a table of the cheapest book in three categories, next to the page open in the agent's browser](docs/chat.webp)
+
+## Things to try
+
+Both sites are made for practice, so nothing is really bought or sent to a real shop.
+
+**Compare prices across pages.** This takes 8 to 11 steps, and the cheapest mystery is on page 2, so reading only the first page gives the wrong answer.
+
+> I have £60 to spend on books.toscrape.com. Look through the Travel, Mystery and Science Fiction categories, including every page of each, and find the cheapest book in each one. Open each of the three to check it's in stock, then give me a table with the title, price, stock count and link, and tell me if all three fit my budget.
+
+| Category | Cheapest book | Price | In stock |
+| --- | --- | --- | --- |
+| Travel | The Road to Little Dribbling | £23.21 | 3 |
+| Mystery | Tastes Like Fear | £10.69 | 14 |
+| Science Fiction | The Project | £10.65 | 15 |
+
+The total is £44.55, so they fit. Three timed runs took 11 to 15 seconds, and each gave this answer, which matches the site.
+
+**Click around and submit a form.**
+
+> Find the cheapest hammer in stock on practicesoftwaretesting.com, a practice shop. Open it and give me its price and specs. Then use the site's contact form to ask, as Ada Lovelace (ada@example.com), if it suits framing work, and tell me what the site replies.
+
+It should find the Thor Hammer, at $11.14 when we tried it, and send the form. Four runs all did, but the time varied widely, from 10 to 89 seconds.
+
+**Interrupt it.** Press **Stop** partway through the book task, then **Resume**. It carries on without opening the finished pages again.
 
 ## Built with
 
@@ -26,7 +50,7 @@ The model runs on OpenRouter.
 - **A Mac with Apple silicon, or Linux** (x64 or Arm64, glibc 2.28 or newer). There is no Blood Browser build for Intel Macs or Windows. Linux is untested here.
 - **[uv](https://docs.astral.sh/uv/getting-started/installation/)**, which also installs Python if you don't have version 3.10 to 3.13.
 - **[Node.js](https://nodejs.org) 22.12 or newer**, to build the web page. You don't need it for the terminal.
-- **An [OpenRouter API key](https://openrouter.ai/settings/keys)** with some credit. Model calls are billed to it.
+- **An [OpenRouter API key](https://openrouter.ai/settings/keys)** with some credit. Model calls are billed to it.p
 
 You don't need Docker, Chrome or a separate Blood Browser install. The browser (about 13 MB) is downloaded the first time the agent uses it.
 
